@@ -163,7 +163,10 @@ async function logout() {
       />
     </v-list>
     <div v-if="!isRail" class="sidebar-footer">
-      <div class="clinic-online"><span></span> Clinic workspace <b>Online</b></div>
+      <div class="clinic-online">
+        <span class="clinic-online-label"><span class="online-dot"></span>Clinic workspace</span>
+        <b>Online</b>
+      </div>
       <div class="sidebar-copyright">Clinic Care · Secure staff portal</div>
     </div>
   </v-navigation-drawer>
@@ -263,24 +266,6 @@ async function logout() {
       class="appbar-icon"
       @click="toggleTheme"
     />
-    <v-menu location="bottom end" :close-on-content-click="false">
-      <template #activator="{ props }">
-        <v-btn v-bind="props" icon variant="text" aria-label="Notifications" class="appbar-icon notification-trigger">
-          <v-badge dot color="error" offset-x="4" offset-y="4"><v-icon icon="mdi-bell-outline" /></v-badge>
-        </v-btn>
-      </template>
-      <v-card min-width="280" rounded="lg" class="notification-menu">
-        <div class="d-flex justify-space-between align-center">
-          <b>Notifications</b>
-          <span class="notification-count">Today</span>
-        </div>
-        <v-divider class="my-3" />
-        <div class="notification-empty">
-          <v-icon icon="mdi-bell-check-outline" size="26" color="primary" />
-          <span>You're all caught up.</span>
-        </div>
-      </v-card>
-    </v-menu>
     <v-divider vertical class="appbar-divider mx-2 mx-sm-3" />
     <v-menu location="bottom end">
       <template #activator="{ props }">
@@ -295,12 +280,6 @@ async function logout() {
       </template>
       <v-list density="compact" min-width="200" class="profile-menu">
         <v-list-item to="/profile" prepend-icon="mdi-account-outline" title="My profile" />
-        <v-list-item
-          v-if="auth.user?.role?.slug === 'administrator' && auth.hasPermission('users.manage')"
-          to="/admin"
-          prepend-icon="mdi-account-cog-outline"
-          title="User management"
-        />
         <v-divider class="my-1" />
         <v-list-item prepend-icon="mdi-logout" title="Sign out" @click="logout" />
       </v-list>

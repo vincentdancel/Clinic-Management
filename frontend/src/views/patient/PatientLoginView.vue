@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useGsapAnimations } from '@/composables/useGsapAnimations'
 import { getApiErrorMessage } from '@/services/api'
 import { usePatientAuthStore } from '@/stores/patientAuth'
 import { useNotificationsStore } from '@/stores/notifications'
 
 const patientAuth = usePatientAuthStore()
 const notifications = useNotificationsStore()
+const { animateAuthEntrance } = useGsapAnimations()
+const authRef = ref<HTMLElement | null>(null)
 const route = useRoute()
 const router = useRouter()
 
@@ -29,12 +32,17 @@ async function submit() {
     loading.value = false
   }
 }
+
+onMounted(() => {
+  animateAuthEntrance(authRef.value)
+})
 </script>
 
 <template>
   <v-container class="auth-page fill-height" fluid>
     <v-row align="center" justify="center">
       <v-col cols="12" sm="9" md="6" lg="4">
+        <div ref="authRef">
         <div class="auth-brand mb-8"><span class="brand-mark">C</span><span>CLINIC <b>CARE</b></span></div>
         <v-card class="auth-card pa-7 pa-md-9" rounded="xl" elevation="0">
           <p class="eyebrow">PATIENT PORTAL</p>
@@ -75,6 +83,7 @@ async function submit() {
           </p>
         </v-card>
         <p class="auth-foot text-center mt-7">Private and secure access to your clinic records</p>
+        </div>
       </v-col>
     </v-row>
   </v-container>

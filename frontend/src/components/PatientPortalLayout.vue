@@ -94,16 +94,12 @@ async function logout() {
         class="sidebar-item"
         @click="drawerOpen = false"
       />
-      <v-list-item
-        title="Logout"
-        prepend-icon="mdi-logout"
-        rounded="lg"
-        class="sidebar-item mt-2"
-        @click="logout"
-      />
     </v-list>
     <div v-if="!isRail" class="sidebar-footer">
-      <div class="clinic-online"><span></span> Patient portal <b>Active</b></div>
+      <div class="clinic-online">
+        <span class="clinic-online-label"><span class="online-dot"></span>Patient portal</span>
+        <b>Active</b>
+      </div>
       <div class="sidebar-copyright">{{ patientAuth.patient?.patient_number || 'Clinic Care' }}</div>
     </div>
   </v-navigation-drawer>
@@ -125,32 +121,37 @@ async function logout() {
     <v-btn
       :icon="isDark ? 'mdi-weather-sunny' : 'mdi-weather-night'"
       variant="text"
-      class="appbar-icon mr-1"
-      aria-label="Toggle theme"
+      class="appbar-icon"
+      :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+      :title="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
       @click="toggleTheme"
     />
+    <v-divider vertical class="appbar-divider mx-2 mx-sm-3" />
     <v-menu location="bottom end">
       <template #activator="{ props }">
-        <v-btn v-bind="props" variant="text" class="text-none">
-          <v-avatar size="32" color="primary" variant="tonal" class="mr-2">
+        <v-btn v-bind="props" variant="text" class="profile-trigger" rounded="lg">
+          <v-avatar size="36" color="primary" class="profile-avatar">
             {{ patientAuth.patient?.first_name?.[0] || 'P' }}{{ patientAuth.patient?.last_name?.[0] || '' }}
           </v-avatar>
-          <span class="d-none d-sm-inline text-body-2 font-weight-medium">{{ patientAuth.patient?.full_name || patientAuth.user?.name }}</span>
-          <v-icon icon="mdi-chevron-down" size="18" class="ml-1" />
+          <span class="profile-copy">
+            <b>{{ patientAuth.patient?.full_name || patientAuth.user?.name }}</b>
+            <small>{{ patientAuth.patient?.patient_number || 'Patient' }}</small>
+          </span>
+          <v-icon icon="mdi-chevron-down" size="small" />
         </v-btn>
       </template>
-      <v-list density="compact" min-width="200">
+      <v-list density="compact" min-width="200" class="profile-menu">
         <v-list-item to="/patient/profile" prepend-icon="mdi-account-outline" title="My Profile" />
         <v-list-item to="/patient/settings" prepend-icon="mdi-cog-outline" title="Account Settings" />
         <v-divider class="my-1" />
-        <v-list-item prepend-icon="mdi-logout" title="Logout" @click="logout" />
+        <v-list-item prepend-icon="mdi-logout" title="Sign out" @click="logout" />
       </v-list>
     </v-menu>
   </v-app-bar>
 
   <v-main class="clinic-main">
-    <v-container fluid class="pa-4 pa-md-6">
+    <div class="page-container">
       <slot />
-    </v-container>
+    </div>
   </v-main>
 </template>

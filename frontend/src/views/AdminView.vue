@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { useGsapAnimations } from '@/composables/useGsapAnimations'
 import { api, getApiErrorMessage } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificationsStore } from '@/stores/notifications'
@@ -10,6 +11,8 @@ interface Permission { id: number; name: string; slug: string; description: stri
 
 const auth = useAuthStore()
 const notifications = useNotificationsStore()
+const { animatePageEntrance } = useGsapAnimations()
+const pageRef = ref<HTMLElement | null>(null)
 const users = ref<ManagedUser[]>([])
 const roles = ref<Role[]>([])
 const permissions = ref<Permission[]>([])
@@ -195,28 +198,35 @@ async function removePermission(permission: Permission) {
   }
 }
 
-onMounted(loadData)
+onMounted(() => {
+  animatePageEntrance(pageRef.value)
+  void loadData()
+})
 </script>
 
 <template>
-  <div class="app-shell"><header class="topbar"><RouterLink to="/" class="auth-brand text-decoration-none"><span class="brand-mark">C</span><span>CLINIC <b>CARE</b></span></RouterLink>
-    <div class="d-flex align-center ga-3"><span class="text-body-2 text-medium-emphasis">{{ auth.user?.name }}</span><v-btn to="/" variant="text" prepend-icon="mdi-arrow-left">Workspace</v-btn></div></header>
-    <main class="workspace"><div class="eyebrow">ADMINISTRATION</div><h1 class="text-h3 font-weight-bold mt-2">Access management</h1><p class="text-medium-emphasis mt-2">Manage staff accounts, roles, and the permissions available to each role.</p>
-      <v-card class="feature-card mt-7" rounded="xl" elevation="0"><v-tabs v-model="tab" color="primary" show-arrows><v-tab value="users">User accounts</v-tab><v-tab value="roles">Roles</v-tab><v-tab value="permissions">Permissions</v-tab></v-tabs><v-divider />
-        <v-progress-linear v-if="busy" indeterminate color="primary" height="2" />
-        <v-window v-model="tab"><v-window-item value="users"><div class="pa-5 d-flex justify-end"><v-btn color="primary" prepend-icon="mdi-account-plus-outline" rounded="lg" @click="openNewUser">Add user</v-btn></div>
-          <v-table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th class="text-right">Actions</th></tr></thead><tbody>
-            <tr v-for="user in users" :key="user.id"><td class="font-weight-medium">{{ user.name }}</td><td>{{ user.email }}</td><td><v-chip size="small" variant="tonal">{{ user.role?.name ?? 'Unassigned' }}</v-chip></td>
-              <td><v-chip size="small" :color="user.is_active ? 'success' : 'default'" variant="tonal">{{ user.is_active ? 'Active' : 'Inactive' }}</v-chip></td><td class="text-right"><v-btn size="small" icon="mdi-pencil-outline" variant="text" aria-label="Edit user" @click="editUser(user)" /><v-btn size="small" variant="text" :loading="togglingUserId === user.id" :disabled="user.id === auth.user?.id || togglingUserId !== null" @click="toggleUser(user)">{{ user.is_active ? 'Deactivate' : 'Activate' }}</v-btn></td></tr>
-          </tbody></v-table></v-window-item>
-          <v-window-item value="roles"><div class="pa-5 d-flex justify-end"><v-btn color="primary" prepend-icon="mdi-shield-plus-outline" rounded="lg" @click="openNewRole">Create role</v-btn></div>
-            <v-list lines="two"><v-list-item v-for="role in roles" :key="role.id" :title="role.name" :subtitle="`${role.slug} · ${role.permissions.length} permissions`"><template #append><v-btn icon="mdi-pencil-outline" variant="text" aria-label="Edit role" @click="editRole(role)" /><v-btn icon="mdi-delete-outline" variant="text" aria-label="Delete role" :loading="deletingRoleId === role.id" :disabled="deletingRoleId !== null" @click="removeRole(role)" /></template></v-list-item></v-list>
-          </v-window-item>
-          <v-window-item value="permissions"><div class="pa-5 d-flex justify-end"><v-btn color="primary" prepend-icon="mdi-key-plus" rounded="lg" @click="openNewPermission">Add permission</v-btn></div>
-            <v-list lines="two"><v-list-item v-for="permission in permissions" :key="permission.id" :title="permission.name" :subtitle="permission.slug"><template #append><v-btn icon="mdi-pencil-outline" variant="text" aria-label="Edit permission" @click="editPermission(permission)" /><v-btn icon="mdi-delete-outline" variant="text" aria-label="Delete permission" :loading="deletingPermissionId === permission.id" :disabled="deletingPermissionId !== null" @click="removePermission(permission)" /></template></v-list-item></v-list>
-          </v-window-item></v-window>
-      </v-card>
-    </main>
+  <section ref="pageRef">
+    <div class="patient-page-heading">
+      <div>
+        <p class="eyebrow">ADMINISTRATION</p>
+        <h1>Access management</h1>
+        <p>Manage staff accounts, roles, and the permissions available to each role.</p>
+      </div>
+    </div>
+    <v-card class="panel-card pa-0" rounded="xl" elevation="0"><v-tabs v-model="tab" color="primary" show-arrows><v-tab value="users">User accounts</v-tab><v-tab value="roles">Roles</v-tab><v-tab value="permissions">Permissions</v-tab></v-tabs><v-divider />
+      <v-progress-linear v-if="busy" indeterminate color="primary" height="2" />
+      <v-window v-model="tab"><v-window-item value="users"><div class="pa-5 d-flex justify-end"><v-btn color="primary" prepend-icon="mdi-account-plus-outline" rounded="lg" @click="openNewUser">Add user</v-btn></div>
+        <v-table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th class="text-right">Actions</th></tr></thead><tbody>
+          <tr v-for="user in users" :key="user.id"><td class="font-weight-medium">{{ user.name }}</td><td>{{ user.email }}</td><td><v-chip size="small" variant="tonal">{{ user.role?.name ?? 'Unassigned' }}</v-chip></td>
+            <td><v-chip size="small" :color="user.is_active ? 'success' : 'default'" variant="tonal">{{ user.is_active ? 'Active' : 'Inactive' }}</v-chip></td><td class="text-right"><v-btn size="small" icon="mdi-pencil-outline" variant="text" aria-label="Edit user" @click="editUser(user)" /><v-btn size="small" variant="text" :loading="togglingUserId === user.id" :disabled="user.id === auth.user?.id || togglingUserId !== null" @click="toggleUser(user)">{{ user.is_active ? 'Deactivate' : 'Activate' }}</v-btn></td></tr>
+        </tbody></v-table></v-window-item>
+        <v-window-item value="roles"><div class="pa-5 d-flex justify-end"><v-btn color="primary" prepend-icon="mdi-shield-plus-outline" rounded="lg" @click="openNewRole">Create role</v-btn></div>
+          <v-list lines="two"><v-list-item v-for="role in roles" :key="role.id" :title="role.name" :subtitle="`${role.slug} · ${role.permissions.length} permissions`"><template #append><v-btn icon="mdi-pencil-outline" variant="text" aria-label="Edit role" @click="editRole(role)" /><v-btn icon="mdi-delete-outline" variant="text" aria-label="Delete role" :loading="deletingRoleId === role.id" :disabled="deletingRoleId !== null" @click="removeRole(role)" /></template></v-list-item></v-list>
+        </v-window-item>
+        <v-window-item value="permissions"><div class="pa-5 d-flex justify-end"><v-btn color="primary" prepend-icon="mdi-key-plus" rounded="lg" @click="openNewPermission">Add permission</v-btn></div>
+          <v-list lines="two"><v-list-item v-for="permission in permissions" :key="permission.id" :title="permission.name" :subtitle="permission.slug"><template #append><v-btn icon="mdi-pencil-outline" variant="text" aria-label="Edit permission" @click="editPermission(permission)" /><v-btn icon="mdi-delete-outline" variant="text" aria-label="Delete permission" :loading="deletingPermissionId === permission.id" :disabled="deletingPermissionId !== null" @click="removePermission(permission)" /></template></v-list-item></v-list>
+        </v-window-item></v-window>
+    </v-card>
     <v-dialog v-model="userDialog" max-width="560"><v-card class="pa-5" rounded="xl"><v-card-title class="text-h5">{{ editingUserId ? 'Edit staff account' : 'Create staff account' }}</v-card-title><v-card-text><v-form @submit.prevent="createUser">
       <v-text-field v-model="newUser.name" label="Full name" variant="outlined" required /><v-text-field v-model="newUser.email" label="Email" type="email" variant="outlined" required />
       <v-select v-model="newUser.role_id" :items="roles" item-title="name" item-value="id" label="Role" variant="outlined" required />
@@ -233,5 +243,5 @@ onMounted(loadData)
       <v-textarea v-model="newPermission.description" label="Description" variant="outlined" rows="2" />
       <div class="d-flex justify-end ga-2 mt-2"><v-btn variant="text" :disabled="saving" @click="permissionDialog = false">Cancel</v-btn><v-btn type="submit" color="primary" :loading="saving">Save permission</v-btn></div>
     </v-form></v-card-text></v-card></v-dialog>
-  </div>
+  </section>
 </template>

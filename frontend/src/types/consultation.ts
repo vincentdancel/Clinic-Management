@@ -185,24 +185,5 @@ export function calculateBmi(weightKg: number | string | null, heightCm: number 
   return { bmi, category: 'Obese', color: 'error' }
 }
 
-export function formatDateTime(value: string | null | undefined): string {
-  if (!value) return '—'
-  return new Intl.DateTimeFormat('en-PH', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(new Date(value))
-}
-
-export function formatDate(value: string | null | undefined): string {
-  if (!value) return '—'
-  const iso = value.includes('T') ? value : `${value}T00:00:00`
-  return new Intl.DateTimeFormat('en-PH', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  }).format(new Date(iso))
-}
+export { formatDate, formatDateTime } from '@/utils/formatters'
 
