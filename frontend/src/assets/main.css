@@ -77,7 +77,7 @@ a {
 
 .sidebar-footer {
   flex: 0 0 auto;
-  padding: 10px 16px 12px;
+  padding: 12px 16px 14px;
   border-top: 1px solid var(--clinic-border);
 }
 
@@ -191,19 +191,29 @@ a {
   opacity: 0 !important;
 }
 
-.sidebar-footer {
-  padding: 14px 18px 16px;
-  border-top: 1px solid var(--clinic-border);
-}
-
 .clinic-online {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   color: var(--clinic-text-secondary);
   font-size: 12px;
 }
 
-.clinic-online span,
+.clinic-online-label {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clinic-online span.online-dot,
+.clinic-online > span:first-child:empty,
 .stat-live i {
   display: inline-block;
+  flex-shrink: 0;
   width: 7px;
   height: 7px;
   margin-right: 6px;
@@ -212,8 +222,8 @@ a {
 }
 
 .clinic-online b {
-  float: right;
-  color: #15803d;
+  flex-shrink: 0;
+  color: var(--clinic-success);
   font-size: 11px;
   font-weight: 600;
 }
@@ -238,9 +248,12 @@ html.dark .clinic-appbar {
 
 .appbar-heading {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  overflow: hidden;
+  margin-right: 12px;
 }
 
 .appbar-eyebrow {
@@ -400,13 +413,23 @@ html.dark .clinic-appbar {
 .panel-card {
   border: 1px solid var(--clinic-border) !important;
   background: var(--clinic-surface) !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  box-shadow: var(--clinic-card-shadow) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .stat-card {
-  min-height: 144px;
+  display: flex !important;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 148px;
   padding: 16px 18px 14px !important;
   height: 100%;
+  cursor: default;
+}
+
+.stat-card:hover {
+  border-color: var(--clinic-border-strong) !important;
+  box-shadow: var(--clinic-card-shadow-hover) !important;
 }
 
 .stat-top {
@@ -452,6 +475,35 @@ html.dark .clinic-appbar {
   background: #fff7ed;
 }
 
+html.dark .tone-blue {
+  color: #60a5fa;
+  background: rgba(59, 130, 246, 0.16);
+}
+html.dark .tone-teal {
+  color: #2dd4bf;
+  background: rgba(20, 184, 166, 0.16);
+}
+html.dark .tone-violet {
+  color: #a78bfa;
+  background: rgba(139, 92, 246, 0.16);
+}
+html.dark .tone-amber {
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.16);
+}
+html.dark .tone-green {
+  color: #4ade80;
+  background: rgba(34, 197, 94, 0.16);
+}
+html.dark .tone-rose {
+  color: #fb7185;
+  background: rgba(244, 63, 94, 0.16);
+}
+html.dark .tone-orange {
+  color: #fb923c;
+  background: rgba(249, 115, 22, 0.16);
+}
+
 .stat-live {
   color: var(--clinic-text-muted);
   font-size: 11px;
@@ -478,16 +530,23 @@ html.dark .clinic-appbar {
   line-height: 1.2;
   letter-spacing: -0.025em;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .stat-value.stat-currency {
-  font-size: 20px;
+  font-size: 21px;
 }
 
 .stat-hint {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   color: var(--clinic-text-muted);
   font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .dashboard-charts,
@@ -503,9 +562,15 @@ html.dark .clinic-appbar {
 .panel-heading {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
   margin-bottom: 18px;
+}
+
+.panel-heading > div:first-child {
+  min-width: 0;
+  flex: 1 1 180px;
 }
 
 .panel-heading h2 {
@@ -522,7 +587,7 @@ html.dark .clinic-appbar {
 }
 
 .panel-heading .v-btn {
-  margin: -4px -8px 0 0;
+  flex-shrink: 0;
   font-size: 12px;
 }
 
@@ -543,13 +608,16 @@ html.dark .clinic-appbar {
 
 .chart-y-labels {
   display: flex;
-  width: 62px;
+  width: 74px;
+  flex-shrink: 0;
   flex-direction: column;
   justify-content: space-between;
-  padding: 0 8px 24px 0;
+  padding: 0 10px 24px 0;
   color: var(--clinic-text-muted);
   text-align: right;
   font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .chart-bars-area {
@@ -635,15 +703,15 @@ html.dark .clinic-appbar {
 
 .appointment-total {
   display: flex;
-  flex: 0 0 116px;
-  width: 116px;
-  height: 116px;
+  flex: 0 0 120px;
+  width: 120px;
+  height: 120px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border: 11px solid #e0f2fe;
-  border-right-color: #0d9488;
-  border-top-color: #1565c0;
+  border: 11px solid var(--clinic-primary-soft);
+  border-right-color: var(--clinic-secondary);
+  border-top-color: var(--clinic-primary);
   border-radius: 50%;
 }
 
@@ -687,10 +755,10 @@ html.dark .clinic-appbar {
 
 .legend-track {
   grid-column: 2 / 4;
-  height: 4px;
+  height: 5px;
   overflow: hidden;
   border-radius: 5px;
-  background: #e2e8f0;
+  background: var(--clinic-track-bg);
 }
 
 .legend-track i {
@@ -747,7 +815,7 @@ html.dark .clinic-appbar {
 
 .clinic-table td {
   padding: 10px 12px;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--clinic-row-border);
   color: var(--clinic-text);
   font-size: 13px;
 }
@@ -780,30 +848,36 @@ html.dark .clinic-appbar {
 
 .table-status {
   display: inline-flex;
+  align-items: center;
   padding: 4px 10px;
   border-radius: 20px;
-  background: #dcfce7;
-  color: #166534;
+  background: var(--clinic-success-soft);
+  color: var(--clinic-success-text);
   font-size: 11px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .table-status.status-pending,
 .table-status.status-scheduled,
 .table-status.status-confirmed {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--clinic-primary-soft);
+  color: var(--clinic-primary);
 }
 
 .table-status.status-cancelled,
 .table-status.status-no_show {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--clinic-danger-soft);
+  color: var(--clinic-danger-text);
 }
 
 .table-status.status-checked_in {
-  background: #ede9fe;
-  color: #5b21b6;
+  background: rgba(124, 58, 237, 0.14);
+  color: #7c3aed;
+}
+
+html.dark .table-status.status-checked_in {
+  color: #c4b5fd;
 }
 
 .upcoming-list {
@@ -815,7 +889,7 @@ html.dark .clinic-appbar {
   min-height: 56px;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--clinic-row-border);
 }
 
 .upcoming-item:last-child {
@@ -890,8 +964,8 @@ html.dark .clinic-appbar {
   flex: 0 0 34px;
   place-items: center;
   border-radius: 9px;
-  background: #fef3c7;
-  color: #b45309;
+  background: var(--clinic-warning-soft);
+  color: var(--clinic-warning-text);
 }
 
 .stock-name,
@@ -983,7 +1057,17 @@ html.dark .clinic-appbar {
 }
 
 .auth-page {
-  background: radial-gradient(ellipse at 12% 8%, #dbeafe 0, transparent 42%), var(--clinic-bg);
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(21, 101, 192, 0.14) 0, transparent 44%),
+    radial-gradient(ellipse at 88% 90%, rgba(13, 148, 136, 0.12) 0, transparent 42%),
+    var(--clinic-bg);
+}
+
+html.dark .auth-page {
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(59, 130, 246, 0.18) 0, transparent 46%),
+    radial-gradient(ellipse at 88% 90%, rgba(20, 184, 166, 0.14) 0, transparent 44%),
+    var(--clinic-bg);
 }
 
 .auth-brand {
@@ -1139,13 +1223,13 @@ html.dark .clinic-appbar {
 
 .patient-data-table .v-data-table__td {
   height: 60px;
-  border-bottom: 1px solid #f1f5f9 !important;
+  border-bottom: 1px solid var(--clinic-row-border) !important;
   color: var(--clinic-text);
   font-size: 13px;
 }
 
 .patient-data-table .v-data-table__tr:hover > td {
-  background: #f8fafc !important;
+  background: var(--clinic-surface-hover) !important;
 }
 
 .patient-name-link {
@@ -1431,8 +1515,8 @@ html.dark .clinic-appbar {
   gap: 10px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
+  background: var(--clinic-danger-soft);
+  border: 1px solid var(--clinic-danger-border);
 }
 
 .allergy-item > div {
@@ -1443,12 +1527,13 @@ html.dark .clinic-appbar {
 }
 
 .allergy-item b {
-  color: #991b1b;
+  color: var(--clinic-danger-text);
   font-size: 13px;
 }
 
 .allergy-item span {
-  color: #b91c1c;
+  color: var(--clinic-danger-text);
+  opacity: 0.9;
   font-size: 12px;
 }
 
