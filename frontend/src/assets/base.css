@@ -1,21 +1,25 @@
-/* Healthcare Design System Tokens */
+/* Clinic Care — Premium Healthcare Design System Tokens */
 :root {
-  --clinic-bg: #f4f7fa;
+  --clinic-navy-950: #091d40;
+  --clinic-navy-900: #0d2754;
+  --clinic-navy-800: #0f2d5e;
+  --clinic-navy-700: #163d7a;
+  --clinic-bg: #f2f6fc;
   --clinic-surface: #ffffff;
-  --clinic-surface-subtle: #f8fafc;
-  --clinic-surface-hover: #f1f5f9;
-  --clinic-border: #e2e8f0;
-  --clinic-border-strong: #cbd5e1;
-  --clinic-row-border: #f1f5f9;
-  --clinic-track-bg: #e2e8f0;
-  --clinic-text: #1e293b;
-  --clinic-text-secondary: #475569;
-  --clinic-text-muted: #64748b;
-  --clinic-primary: #1565c0;
-  --clinic-primary-soft: #eff6ff;
-  --clinic-secondary: #0d9488;
-  --clinic-secondary-soft: #f0fdfa;
-  --clinic-success: #16a34a;
+  --clinic-surface-subtle: #f6f9fe;
+  --clinic-surface-hover: #eef4fc;
+  --clinic-border: #dce6f4;
+  --clinic-border-strong: #c2d3ea;
+  --clinic-row-border: #ebf1f9;
+  --clinic-track-bg: #e2ebf7;
+  --clinic-text: #0d2754;
+  --clinic-text-secondary: #415573;
+  --clinic-text-muted: #647896;
+  --clinic-primary: #0f2d5e;
+  --clinic-primary-soft: #e8f0fc;
+  --clinic-secondary: #1d5cb5;
+  --clinic-secondary-soft: #ebf3fe;
+  --clinic-success: #15803d;
   --clinic-success-soft: #dcfce7;
   --clinic-success-text: #166534;
   --clinic-warning: #d97706;
@@ -25,26 +29,45 @@
   --clinic-danger-soft: #fef2f2;
   --clinic-danger-border: #fecaca;
   --clinic-danger-text: #991b1b;
-  --clinic-card-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
-  --clinic-card-shadow-hover: 0 10px 26px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --clinic-card-shadow:
+    0 4px 16px -4px rgba(13, 39, 84, 0.06),
+    0 1px 3px rgba(13, 39, 84, 0.04);
+  --clinic-card-shadow-hover:
+    0 14px 32px -8px rgba(13, 39, 84, 0.12),
+    0 4px 10px -2px rgba(13, 39, 84, 0.05);
+  --clinic-font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --clinic-font-body:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    Oxygen,
+    Ubuntu,
+    Cantarell,
+    sans-serif;
 }
 
 :root.dark {
-  --clinic-bg: #0b1220;
-  --clinic-surface: #111827;
-  --clinic-surface-subtle: #162032;
-  --clinic-surface-hover: rgba(148, 163, 184, 0.08);
-  --clinic-border: #1e293b;
-  --clinic-border-strong: #334155;
+  --clinic-navy-950: #050c1a;
+  --clinic-navy-900: #081326;
+  --clinic-navy-800: #0c1b36;
+  --clinic-navy-700: #13284d;
+  --clinic-bg: #081326;
+  --clinic-surface: #0f1c33;
+  --clinic-surface-subtle: #142440;
+  --clinic-surface-hover: rgba(147, 197, 253, 0.08);
+  --clinic-border: #1d3050;
+  --clinic-border-strong: #2c4670;
   --clinic-row-border: rgba(148, 163, 184, 0.12);
-  --clinic-track-bg: #1e293b;
+  --clinic-track-bg: #1b2d4a;
   --clinic-text: #f1f5f9;
   --clinic-text-secondary: #cbd5e1;
   --clinic-text-muted: #94a3b8;
   --clinic-primary: #3b82f6;
-  --clinic-primary-soft: rgba(59, 130, 246, 0.16);
-  --clinic-secondary: #14b8a6;
-  --clinic-secondary-soft: rgba(20, 184, 166, 0.16);
+  --clinic-primary-soft: rgba(59, 130, 246, 0.18);
+  --clinic-secondary: #60a5fa;
+  --clinic-secondary-soft: rgba(96, 165, 250, 0.16);
   --clinic-success: #22c55e;
   --clinic-success-soft: rgba(34, 197, 94, 0.16);
   --clinic-success-text: #86efac;
@@ -55,8 +78,8 @@
   --clinic-danger-soft: rgba(239, 68, 68, 0.14);
   --clinic-danger-border: rgba(239, 68, 68, 0.35);
   --clinic-danger-text: #fca5a5;
-  --clinic-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-  --clinic-card-shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.4);
+  --clinic-card-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.32);
+  --clinic-card-shadow-hover: 0 16px 34px -8px rgba(0, 0, 0, 0.48);
   color-scheme: dark;
 }
 
@@ -71,18 +94,16 @@ body {
   color: var(--clinic-text);
   background: var(--clinic-bg);
   line-height: 1.5;
-  font-family:
-    Inter,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    Roboto,
-    Oxygen,
-    Ubuntu,
-    Cantarell,
-    sans-serif;
+  font-family: var(--clinic-font-body);
   font-size: 14px;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--clinic-font-display);
 }

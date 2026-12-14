@@ -135,8 +135,26 @@ async function logout() {
   >
     <div class="sidebar-brand">
       <RouterLink to="/" class="brand-lockup" @click="drawerOpen = false">
-        <span class="brand-mark">C</span>
-        <span v-if="!isRail" class="brand-name">CLINIC <b>CARE</b><small>MANAGEMENT SYSTEM</small></span>
+        <span class="brand-mark brand-mark--svg" aria-hidden="true">
+          <svg width="24" height="22" viewBox="0 0 60 54" fill="none">
+            <path
+              d="M29.5 47.5C29.5 47.5 7 34.2 7 18.2C7 10.7 12.8 5 20.1 5C24.5 5 28.4 7.2 30.7 10.7C33 7.2 36.9 5 41.3 5C48.6 5 54.4 10.7 54.4 18.2C54.4 23.4 51.8 28.3 47.7 32.8"
+              stroke="#FFFFFF"
+              stroke-width="4.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M29.5 47.5C29.5 47.5 7 34.2 7 18.2C7 10.7 12.8 5 20.1 5C23.5 5 26.6 6.3 28.9 8.5"
+              stroke="#93C5FD"
+              stroke-width="4.8"
+              stroke-linecap="round"
+            />
+            <rect x="28" y="18" width="6.5" height="20" rx="1.8" fill="#FFFFFF" />
+            <rect x="21.25" y="24.75" width="20" height="6.5" rx="1.8" fill="#FFFFFF" />
+          </svg>
+        </span>
+        <span v-if="!isRail" class="brand-name">CLINIC <b>CARE+</b><small>MANAGEMENT SYSTEM</small></span>
       </RouterLink>
       <v-btn
         v-if="!isMobile"
@@ -187,7 +205,17 @@ async function logout() {
     <v-spacer />
     <v-menu v-model="quickSearchMenu" location="bottom end" :close-on-content-click="false">
       <template #activator="{ props }">
-        <v-btn v-bind="props" icon="mdi-magnify" variant="text" aria-label="Global search" title="Search patients, invoices, medicines" class="appbar-icon" />
+        <v-btn
+          v-bind="props"
+          variant="text"
+          aria-label="Global search"
+          title="Search patients, invoices, medicines"
+          class="appbar-search-trigger"
+          rounded="pill"
+        >
+          <v-icon icon="mdi-magnify" size="19" />
+          <span class="appbar-search-label d-none d-md-inline">Search records…</span>
+        </v-btn>
       </template>
       <v-card min-width="340" max-width="400" rounded="lg" class="pa-3 notification-menu">
         <v-text-field

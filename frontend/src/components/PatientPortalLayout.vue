@@ -68,8 +68,26 @@ async function logout() {
   >
     <div class="sidebar-brand">
       <RouterLink to="/patient/dashboard" class="brand-lockup" @click="drawerOpen = false">
-        <span class="brand-mark">C</span>
-        <span v-if="!isRail" class="brand-name">CLINIC <b>CARE</b><small>PATIENT PORTAL</small></span>
+        <span class="brand-mark brand-mark--svg" aria-hidden="true">
+          <svg width="24" height="22" viewBox="0 0 60 54" fill="none">
+            <path
+              d="M29.5 47.5C29.5 47.5 7 34.2 7 18.2C7 10.7 12.8 5 20.1 5C24.5 5 28.4 7.2 30.7 10.7C33 7.2 36.9 5 41.3 5C48.6 5 54.4 10.7 54.4 18.2C54.4 23.4 51.8 28.3 47.7 32.8"
+              stroke="#FFFFFF"
+              stroke-width="4.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M29.5 47.5C29.5 47.5 7 34.2 7 18.2C7 10.7 12.8 5 20.1 5C23.5 5 26.6 6.3 28.9 8.5"
+              stroke="#93C5FD"
+              stroke-width="4.8"
+              stroke-linecap="round"
+            />
+            <rect x="28" y="18" width="6.5" height="20" rx="1.8" fill="#FFFFFF" />
+            <rect x="21.25" y="24.75" width="20" height="6.5" rx="1.8" fill="#FFFFFF" />
+          </svg>
+        </span>
+        <span v-if="!isRail" class="brand-name">CLINIC <b>CARE+</b><small>PATIENT PORTAL</small></span>
       </RouterLink>
       <v-btn
         v-if="!isMobile"

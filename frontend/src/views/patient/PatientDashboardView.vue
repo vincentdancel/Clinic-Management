@@ -89,14 +89,14 @@ onMounted(loadDashboard)
     </div>
 
     <template v-else-if="dashboard">
-      <v-card rounded="xl" elevation="0" class="panel-card pa-6 mb-6 gsap-header">
-        <div class="d-flex flex-wrap align-center justify-space-between ga-4">
+      <v-card rounded="xl" elevation="0" class="patient-hero-banner pa-6 pa-md-7 mb-6 gsap-header">
+        <div class="d-flex flex-wrap align-center justify-space-between ga-4 position-relative" style="z-index: 1;">
           <div>
             <p class="eyebrow mb-1">{{ dashboard.patient.patient_number }}</p>
             <h1 class="text-h4 font-weight-bold">Welcome, {{ dashboard.patient.full_name }}</h1>
-            <p class="text-medium-emphasis mb-0">View your upcoming visits, released medical records, prescriptions, and billing.</p>
+            <p class="mb-0 mt-1">View your upcoming visits, released medical records, prescriptions, and billing.</p>
           </div>
-          <v-btn to="/patient/profile" color="primary" variant="tonal" prepend-icon="mdi-account-outline">
+          <v-btn to="/patient/profile" color="white" variant="flat" rounded="lg" prepend-icon="mdi-account-outline" class="text-primary">
             View My Profile
           </v-btn>
         </div>
