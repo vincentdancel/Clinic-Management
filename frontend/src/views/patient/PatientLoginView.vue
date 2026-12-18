@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import gsap from 'gsap'
 import clinicReceptionBg from '@/assets/clinic-reception.jpg'
 import { prefersReducedMotion } from '@/composables/useGsapAnimations'
-import { getApiErrorMessage } from '@/services/api'
+import { getApiErrorMessage, prepareCsrfCookie } from '@/services/api'
 import { usePatientAuthStore } from '@/stores/patientAuth'
 import { useNotificationsStore } from '@/stores/notifications'
 
@@ -55,6 +55,7 @@ async function submit() {
 }
 
 onMounted(() => {
+  void prepareCsrfCookie().catch(() => undefined)
   if (!pageRef.value || prefersReducedMotion()) return
 
   gsapCtx = gsap.context(() => {

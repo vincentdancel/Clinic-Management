@@ -9,6 +9,7 @@ use App\Services\AuditLogService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\PersonalAccessToken;
 
 class PatientPortalAuthController extends Controller
@@ -25,23 +26,23 @@ class PatientPortalAuthController extends Controller
         ]);
 
         $email = strtolower(trim($credentials['email']));
-        $user = User::query()->with(['role.permissions', 'patient'])->where('email', $email)->first();
+        $user = User::query()->where('email', $email)->first();
 
-        if (! $user || ! $user->is_active || ! Auth::attempt(['email' => $email, 'password' => $credentials['password']], $request->boolean('remember'))) {
+        if (! $user || ! $user->is_active || ! Hash::check($credentials['password'], $user->password)) {
             return response()->json(['message' => 'The provided credentials are incorrect or the account is inactive.'], 422);
         }
 
         if (! $user->isPatient()) {
-            Auth::guard('web')->logout();
-
             return response()->json(['message' => 'Staff accounts must sign in through the Staff Portal.'], 403);
         }
 
-        if (! $user->patient || $user->patient->trashed()) {
-            Auth::guard('web')->logout();
+        $user->load(['role.permissions', 'patient']);
 
+        if (! $user->patient || $user->patient->trashed()) {
             return response()->json(['message' => 'This account is not linked to an active patient record.'], 403);
         }
+
+        Auth::login($user, $request->boolean('remember'));
 
         if ($request->hasSession()) {
             $request->session()->regenerate();

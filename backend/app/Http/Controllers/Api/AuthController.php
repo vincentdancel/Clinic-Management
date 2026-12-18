@@ -8,6 +8,7 @@ use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
@@ -31,17 +32,19 @@ class AuthController extends Controller
 
         $user = User::where('email', $credentials['email'])->first();
 
-        if (! $user || ! $user->is_active || ! Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (! $user || ! $user->is_active || ! Hash::check($credentials['password'], $user->password)) {
             return response()->json(['message' => 'The provided credentials are incorrect or the account is inactive.'], 422);
         }
 
         if ($user->isPatient()) {
-            Auth::guard('web')->logout();
-
             return response()->json(['message' => 'Please sign in through the Patient Portal.'], 403);
         }
 
-        $request->session()->regenerate();
+        Auth::login($user, $request->boolean('remember'));
+
+        if ($request->hasSession()) {
+            $request->session()->regenerate();
+        }
 
         return response()->json(['user' => $user->load('role.permissions')]);
     }

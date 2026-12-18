@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import gsap from 'gsap'
 import clinicReceptionBg from '@/assets/clinic-reception.jpg'
 import { prefersReducedMotion } from '@/composables/useGsapAnimations'
-import { getApiErrorMessage, getApiRoot } from '@/services/api'
+import { getApiErrorMessage, getApiRoot, prepareCsrfCookie } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificationsStore } from '@/stores/notifications'
 
@@ -59,6 +59,7 @@ function continueWithGoogle() {
 }
 
 onMounted(() => {
+  void prepareCsrfCookie().catch(() => undefined)
   if (!pageRef.value || prefersReducedMotion()) return
 
   gsapCtx = gsap.context(() => {
