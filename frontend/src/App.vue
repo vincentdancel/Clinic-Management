@@ -12,9 +12,25 @@
       <p class="text-body-2 text-medium-emphasis">Loading workspace…</p>
     </div>
     <template v-else>
-      <PatientPortalLayout v-if="route.meta.requiresAuth && route.meta.portal === 'patient'"><RouterView /></PatientPortalLayout>
-      <DashboardLayout v-else-if="route.meta.requiresAuth"><RouterView /></DashboardLayout>
-      <RouterView v-else />
+      <PatientPortalLayout v-if="route.meta.requiresAuth && route.meta.portal === 'patient'">
+        <RouterView v-slot="{ Component, route: currentRoute }">
+          <Transition :css="false" mode="out-in" @enter="gsapRouteEnter" @leave="gsapRouteLeave">
+            <component :is="Component" :key="currentRoute.fullPath" />
+          </Transition>
+        </RouterView>
+      </PatientPortalLayout>
+      <DashboardLayout v-else-if="route.meta.requiresAuth">
+        <RouterView v-slot="{ Component, route: currentRoute }">
+          <Transition :css="false" mode="out-in" @enter="gsapRouteEnter" @leave="gsapRouteLeave">
+            <component :is="Component" :key="currentRoute.fullPath" />
+          </Transition>
+        </RouterView>
+      </DashboardLayout>
+      <RouterView v-else v-slot="{ Component, route: currentRoute }">
+        <Transition :css="false" mode="out-in" @enter="gsapRouteEnter" @leave="gsapRouteLeave">
+          <component :is="Component" :key="currentRoute.fullPath" />
+        </Transition>
+      </RouterView>
     </template>
     <v-snackbar v-model="notifications.visible" :color="notifications.color" timeout="3500" location="top end">
       {{ notifications.message }}
@@ -28,6 +44,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useGlobalLoading } from '@/composables/useGlobalLoading'
+import { gsapRouteEnter, gsapRouteLeave } from '@/composables/useGsapAnimations'
 import { useAuthStore } from '@/stores/auth'
 import { usePatientAuthStore } from '@/stores/patientAuth'
 import { useNotificationsStore } from '@/stores/notifications'

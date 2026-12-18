@@ -24,28 +24,28 @@ app.use(createVuetify({
       clinicLight: {
         dark: false,
         colors: {
-          primary: '#1565C0',
-          secondary: '#0D9488',
-          background: '#F4F7FA',
+          primary: '#0F2D5E',
+          secondary: '#1D5CB5',
+          background: '#F2F6FC',
           surface: '#FFFFFF',
-          'surface-variant': '#EEF3F8',
-          'on-background': '#1E293B',
-          'on-surface': '#1E293B',
-          'on-surface-variant': '#475569',
-          success: '#16A34A',
+          'surface-variant': '#EBF2FC',
+          'on-background': '#0D2754',
+          'on-surface': '#0D2754',
+          'on-surface-variant': '#4A5D78',
+          success: '#15803D',
           warning: '#D97706',
           error: '#DC2626',
-          info: '#0284C7',
+          info: '#1D5CB5',
         },
       },
       clinicDark: {
         dark: true,
         colors: {
           primary: '#3B82F6',
-          secondary: '#14B8A6',
-          background: '#0B1220',
-          surface: '#111827',
-          'surface-variant': '#1E293B',
+          secondary: '#60A5FA',
+          background: '#081326',
+          surface: '#0F1C33',
+          'surface-variant': '#172947',
           'on-background': '#F1F5F9',
           'on-surface': '#F1F5F9',
           'on-surface-variant': '#94A3B8',
@@ -59,10 +59,25 @@ app.use(createVuetify({
   },
   defaults: {
     VBtn: {
-      style: 'text-transform: none; letter-spacing: normal;',
+      style: 'text-transform: none; letter-spacing: 0.005em; font-weight: 600;',
     },
     VDialog: {
       scrollable: true,
+    },
+    VTextField: {
+      color: 'secondary',
+    },
+    VSelect: {
+      color: 'secondary',
+    },
+    VTextarea: {
+      color: 'secondary',
+    },
+    VAutocomplete: {
+      color: 'secondary',
+    },
+    VCombobox: {
+      color: 'secondary',
     },
   },
 }))

@@ -40,7 +40,7 @@ export const usePatientAuthStore = defineStore('patientAuth', () => {
   }
 
   async function login(email: string, password: string, remember: boolean): Promise<void> {
-    await prepareCsrfCookie(true)
+    await prepareCsrfCookie()
     const { data } = await api.post<{ user: AuthUser; patient: PatientPortalProfile }>('/patient/login', {
       email,
       password,

@@ -162,33 +162,5 @@ export const PAYMENT_METHOD_META: Record<PaymentMethod, { label: string; icon: s
   other: { label: 'Other', icon: 'mdi-wallet-outline', color: 'secondary' },
 }
 
-export function formatCurrency(value: number | string | null | undefined): string {
-  const num = Number(value ?? 0)
-  return new Intl.NumberFormat('en-PH', {
-    style: 'currency',
-    currency: 'PHP',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(Number.isFinite(num) ? num : 0)
-}
-
-export function formatDate(value: string | null | undefined): string {
-  if (!value) return '—'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return value
-  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
-}
-
-export function formatDateTime(value: string | null | undefined): string {
-  if (!value) return '—'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return value
-  return date.toLocaleString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  })
-}
+export { formatCurrency, formatDate, formatDateTime } from '@/utils/formatters'
 

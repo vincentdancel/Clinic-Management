@@ -672,31 +672,31 @@ async function quickStatus(appointment: AppointmentRecord, status: AppointmentSt
   overflow-x: auto;
 }
 .week-col {
-  border: 1px solid #e9eef4;
+  border: 1px solid var(--clinic-border);
   border-radius: 12px;
-  background: #fafcfe;
+  background: var(--clinic-surface-subtle);
   min-height: 260px;
   display: flex;
   flex-direction: column;
 }
 .week-col.is-today {
-  border-color: #197fc0;
-  background: #f5fafe;
+  border-color: var(--clinic-primary);
+  background: var(--clinic-primary-soft);
 }
 .week-col-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 10px 10px 8px;
-  border-bottom: 1px solid #eef2f6;
+  border-bottom: 1px solid var(--clinic-border);
 }
 .week-col-header span {
-  color: #7c8c9e;
+  color: var(--clinic-text-muted);
   font-size: 11px;
   font-weight: 600;
 }
 .week-col-header b {
-  color: #23364a;
+  color: var(--clinic-text);
   font-size: 14px;
 }
 .week-col-body {
@@ -706,7 +706,7 @@ async function quickStatus(appointment: AppointmentRecord, status: AppointmentSt
   align-content: start;
 }
 .week-empty {
-  color: #a0acb9;
+  color: var(--clinic-text-muted);
   font-size: 11px;
   text-align: center;
   padding: 18px 0;
@@ -721,6 +721,13 @@ async function quickStatus(appointment: AppointmentRecord, status: AppointmentSt
   border-radius: 8px;
   cursor: pointer;
   width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+.cal-pill:hover {
+  transform: translateY(-1px);
+  filter: brightness(0.97);
 }
 .cal-pill b {
   font-size: 10px;
@@ -736,22 +743,26 @@ async function quickStatus(appointment: AppointmentRecord, status: AppointmentSt
 .cal-pill small {
   font-size: 9px;
   opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 .month-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   min-width: 640px;
-  border-top: 1px solid #e2e8f0;
-  border-left: 1px solid #e2e8f0;
+  border-top: 1px solid var(--clinic-border);
+  border-left: 1px solid var(--clinic-border);
   border-radius: 12px;
   overflow: hidden;
 }
 .month-head {
   padding: 8px 10px;
-  background: #f7f9fc;
-  border-right: 1px solid #e9eef4;
-  border-bottom: 1px solid #e9eef4;
-  color: #7c8c9e;
+  background: var(--clinic-surface-subtle);
+  border-right: 1px solid var(--clinic-border);
+  border-bottom: 1px solid var(--clinic-border);
+  color: var(--clinic-text-muted);
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
@@ -759,16 +770,17 @@ async function quickStatus(appointment: AppointmentRecord, status: AppointmentSt
 .month-cell {
   min-height: 112px;
   padding: 6px;
-  border-right: 1px solid #e9eef4;
-  border-bottom: 1px solid #e9eef4;
-  background: #fff;
+  border-right: 1px solid var(--clinic-border);
+  border-bottom: 1px solid var(--clinic-border);
+  background: var(--clinic-surface);
+  min-width: 0;
 }
 .month-cell.out-month {
-  background: #fafbfd;
-  opacity: 0.65;
+  background: var(--clinic-surface-subtle);
+  opacity: 0.6;
 }
 .month-cell.is-today {
-  background: #f3f9fd;
+  background: var(--clinic-primary-soft);
 }
 .month-cell-top {
   display: flex;
@@ -779,7 +791,7 @@ async function quickStatus(appointment: AppointmentRecord, status: AppointmentSt
 .month-day-btn {
   border: 0;
   background: transparent;
-  color: #2c4054;
+  color: var(--clinic-text);
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
@@ -787,7 +799,7 @@ async function quickStatus(appointment: AppointmentRecord, status: AppointmentSt
   border-radius: 6px;
 }
 .month-day-btn:hover {
-  background: #e9f2f9;
+  background: var(--clinic-primary-soft);
 }
 .month-add-btn {
   opacity: 0.5;
@@ -809,11 +821,12 @@ async function quickStatus(appointment: AppointmentRecord, status: AppointmentSt
   overflow: hidden;
   text-overflow: ellipsis;
   cursor: pointer;
+  max-width: 100%;
 }
 .month-more {
   border: 0;
   background: transparent;
-  color: #197fc0;
+  color: var(--clinic-primary);
   font-size: 10px;
   font-weight: 600;
   text-align: left;

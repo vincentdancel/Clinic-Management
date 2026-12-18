@@ -1,8 +1,16 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
+import { useGsapAnimations } from '@/composables/useGsapAnimations'
 import { api, getApiErrorMessage } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificationsStore } from '@/stores/notifications'
+import {
+  formatCurrency,
+  formatShortDate,
+  formatStatusLabel,
+  formatTime,
+  getInitials,
+} from '@/utils/formatters'
 
 interface PatientRow { id: number; patient_number: string; first_name: string; last_name: string; created_at: string }
 interface AppointmentRow {
@@ -33,11 +41,13 @@ interface DashboardData {
 
 const auth = useAuthStore()
 const notifications = useNotificationsStore()
+const { animatePageEntrance, animateBars, animateHorizontalBars, attachCardHover } = useGsapAnimations()
+const pageRef = ref<HTMLElement | null>(null)
 const busy = ref(true)
 const data = ref<DashboardData | null>(null)
 const dateLabel = new Intl.DateTimeFormat('en-PH', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(new Date())
-const phpCurrency = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 0 })
-const compactCurrency = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', notation: 'compact', maximumFractionDigits: 1 })
+const phpCurrency = (val: number) => formatCurrency(val, { maximumFractionDigits: 0, minimumFractionDigits: 0 })
+const compactCurrency = (val: number) => formatCurrency(val, { notation: 'compact', maximumFractionDigits: 1 })
 
 const stats = computed(() => {
   const values = data.value?.stats
@@ -47,8 +57,8 @@ const stats = computed(() => {
     { label: 'Total employees', value: values?.total_employees ?? 0, icon: 'mdi-account-group-outline', tone: 'violet', hint: 'Clinic workforce' },
     { label: 'Total appointments', value: values?.total_appointments ?? 0, icon: 'mdi-calendar-check-outline', tone: 'amber', hint: `${values?.today_appointments ?? 0} scheduled today` },
     { label: 'Completed consultations', value: values?.completed_consultations ?? 0, icon: 'mdi-clipboard-check-outline', tone: 'green', hint: 'Completed to date' },
-    { label: "Today's revenue", value: phpCurrency.format(values?.today_revenue ?? 0), icon: 'mdi-cash-multiple', tone: 'teal', hint: 'Payments received today' },
-    { label: 'Pending payments', value: phpCurrency.format(values?.pending_payments ?? 0), icon: 'mdi-wallet-outline', tone: 'rose', hint: 'Outstanding balance' },
+    { label: "Today's revenue", value: phpCurrency(values?.today_revenue ?? 0), icon: 'mdi-cash-multiple', tone: 'teal', hint: 'Payments received today' },
+    { label: 'Pending payments', value: phpCurrency(values?.pending_payments ?? 0), icon: 'mdi-wallet-outline', tone: 'rose', hint: 'Outstanding balance' },
     { label: 'Low stock medicines', value: values?.low_stock_medicines ?? 0, icon: 'mdi-pill', tone: 'orange', hint: 'At or below reorder level' },
   ]
 })
@@ -62,10 +72,6 @@ const totalInvoicesCount = computed(() => Math.max(paymentDistribution.value.red
 const inventoryStats = computed(() => data.value?.inventory_statistics)
 
 function monthHeight(total: number): string { return `${Math.max(total === 0 ? 2 : 10, (total / maxRevenue.value) * 100)}%` }
-function appointmentLabel(status: string): string { return status.replaceAll('_', ' ').replace(/\b\w/g, (character) => character.toUpperCase()) }
-function appointmentTime(value: string): string { return new Intl.DateTimeFormat('en-PH', { hour: 'numeric', minute: '2-digit' }).format(new Date(value)) }
-function shortDate(value: string): string { return new Intl.DateTimeFormat('en-PH', { month: 'short', day: 'numeric' }).format(new Date(value)) }
-function patientInitials(patient: PatientRow): string { return `${patient.first_name[0] ?? ''}${patient.last_name[0] ?? ''}`.toUpperCase() }
 
 async function loadDashboard() {
   busy.value = true
@@ -76,14 +82,21 @@ async function loadDashboard() {
     notifications.show(getApiErrorMessage(error, 'Could not load live dashboard data. Check the API connection and try again.'), 'error')
   } finally {
     busy.value = false
+    await nextTick()
+    animateBars(pageRef.value, '.revenue-bar')
+    animateHorizontalBars(pageRef.value, '.legend-track i')
   }
 }
 
-onMounted(loadDashboard)
+onMounted(() => {
+  animatePageEntrance(pageRef.value)
+  attachCardHover(pageRef.value, '.stat-card')
+  void loadDashboard()
+})
 </script>
 
 <template>
-  <section class="dashboard-page">
+  <section ref="pageRef" class="dashboard-page">
     <div class="welcome-row">
       <div><p class="eyebrow">{{ dateLabel }}</p><h1>Good {{ new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 17 ? 'afternoon' : 'evening' }}, {{ auth.user?.name?.split(' ')[0] }}.</h1><p class="welcome-subtitle">Here’s what’s happening at your clinic today.</p></div>
       <div class="d-flex flex-wrap ga-2">
@@ -96,7 +109,11 @@ onMounted(loadDashboard)
       <v-col v-for="item in stats" :key="item.label" cols="12" sm="6" lg="3">
         <v-card class="stat-card" rounded="xl" elevation="0">
           <div class="stat-top"><span class="stat-icon" :class="`tone-${item.tone}`"><v-icon :icon="item.icon" size="20" /></span><span class="stat-live"><i></i> Live</span></div>
-          <p class="stat-label">{{ item.label }}</p><p class="stat-value" :class="{ 'stat-currency': typeof item.value === 'string' }">{{ busy ? '—' : item.value }}</p><p class="stat-hint">{{ item.hint }}</p>
+          <div>
+            <p class="stat-label">{{ item.label }}</p>
+            <p class="stat-value" :class="{ 'stat-currency': typeof item.value === 'string' }" :title="String(item.value)">{{ busy ? '—' : item.value }}</p>
+            <p class="stat-hint">{{ item.hint }}</p>
+          </div>
         </v-card>
       </v-col>
     </v-row>
@@ -108,9 +125,9 @@ onMounted(loadDashboard)
           <div v-if="busy" class="chart-empty">Loading revenue…</div>
           <div v-else-if="!revenue.some((month) => month.total > 0)" class="chart-empty"><v-icon icon="mdi-chart-bar" size="26" /><span>No payment activity recorded for this period.</span></div>
           <div v-else class="revenue-chart">
-            <div class="chart-y-labels"><span>{{ compactCurrency.format(maxRevenue) }}</span><span>{{ compactCurrency.format(maxRevenue / 2) }}</span><span>₱0</span></div>
+            <div class="chart-y-labels"><span>{{ compactCurrency(maxRevenue) }}</span><span>{{ compactCurrency(maxRevenue / 2) }}</span><span>₱0</span></div>
             <div class="chart-bars-area"><div class="chart-gridline top"></div><div class="chart-gridline middle"></div><div class="chart-gridline bottom"></div>
-              <div v-for="month in revenue" :key="month.month" class="revenue-bar-column"><div class="revenue-bar-wrap"><div class="revenue-bar" :style="{ height: monthHeight(month.total) }" :title="`${month.label}: ${phpCurrency.format(month.total)}`"></div></div><span class="revenue-month">{{ month.label }}</span></div>
+              <div v-for="month in revenue" :key="month.month" class="revenue-bar-column"><div class="revenue-bar-wrap"><div class="revenue-bar" :style="{ height: monthHeight(month.total) }" :title="`${month.label}: ${phpCurrency(month.total)}`"></div></div><span class="revenue-month">{{ month.label }}</span></div>
             </div>
           </div>
         </v-card>
@@ -122,7 +139,7 @@ onMounted(loadDashboard)
           <div v-else-if="appointmentStatuses.every((item) => item.total === 0)" class="chart-empty"><v-icon icon="mdi-calendar-blank-outline" size="26" /><span>No appointments scheduled today.</span></div>
           <div v-else class="appointment-chart">
             <div class="appointment-total"><strong>{{ data?.stats.today_appointments ?? 0 }}</strong><span>appointments</span></div>
-            <div class="appointment-legend"><div v-for="item in appointmentStatuses.filter((item) => item.total > 0)" :key="item.status" class="legend-row"><span class="legend-dot" :class="`status-${item.status}`"></span><span>{{ appointmentLabel(item.status) }}</span><b>{{ item.total }}</b><div class="legend-track"><i :class="`status-${item.status}`" :style="{ width: `${(item.total / maxAppointments) * 100}%` }"></i></div></div></div>
+            <div class="appointment-legend"><div v-for="item in appointmentStatuses.filter((item) => item.total > 0)" :key="item.status" class="legend-row"><span class="legend-dot" :class="`status-${item.status}`"></span><span>{{ formatStatusLabel(item.status) }}</span><b>{{ item.total }}</b><div class="legend-track"><i :class="`status-${item.status}`" :style="{ width: `${(item.total / maxAppointments) * 100}%` }"></i></div></div></div>
           </div>
         </v-card>
       </v-col>
@@ -134,7 +151,7 @@ onMounted(loadDashboard)
           <div class="panel-heading"><div><h2>Recent patient registrations</h2><p>Latest patients added to your clinic</p></div><v-btn to="/patients" variant="text" color="primary" append-icon="mdi-arrow-right" size="small">View all</v-btn></div>
           <div v-if="busy" class="table-empty">Loading patient registrations…</div>
           <div v-else-if="!data?.recent_patients.length" class="table-empty"><v-icon icon="mdi-account-plus-outline" size="24" /><span>No patient registrations yet.</span></div>
-          <div v-else class="table-scroll"><table class="clinic-table"><thead><tr><th>Patient</th><th>Patient ID</th><th>Registered</th><th>Status</th></tr></thead><tbody><tr v-for="patient in data.recent_patients" :key="patient.id"><td><div class="patient-cell"><v-avatar size="34" color="primary" variant="tonal">{{ patientInitials(patient) }}</v-avatar><b>{{ patient.first_name }} {{ patient.last_name }}</b></div></td><td class="muted-cell">{{ patient.patient_number }}</td><td class="muted-cell">{{ shortDate(patient.created_at) }}</td><td><span class="table-status status-active">Registered</span></td></tr></tbody></table></div>
+          <div v-else class="table-scroll"><table class="clinic-table"><thead><tr><th>Patient</th><th>Patient ID</th><th>Registered</th><th>Status</th></tr></thead><tbody><tr v-for="patient in data.recent_patients" :key="patient.id"><td><div class="patient-cell"><v-avatar size="34" color="primary" variant="tonal">{{ getInitials(patient.first_name, patient.last_name, 'P') }}</v-avatar><b>{{ patient.first_name }} {{ patient.last_name }}</b></div></td><td class="muted-cell">{{ patient.patient_number }}</td><td class="muted-cell">{{ formatShortDate(patient.created_at) }}</td><td><span class="table-status status-active">Registered</span></td></tr></tbody></table></div>
         </v-card>
       </v-col>
       <v-col cols="12" xl="5">
@@ -142,7 +159,7 @@ onMounted(loadDashboard)
           <div class="panel-heading"><div><h2>Upcoming appointments</h2><p>Next seven days</p></div><v-btn to="/appointments" variant="text" color="primary" append-icon="mdi-arrow-right" size="small">View all</v-btn></div>
           <div v-if="busy" class="table-empty">Loading appointments…</div>
           <div v-else-if="!data?.upcoming_appointments.length" class="table-empty"><v-icon icon="mdi-calendar-check-outline" size="24" /><span>No upcoming appointments found.</span></div>
-          <div v-else class="upcoming-list"><div v-for="appointment in data.upcoming_appointments" :key="appointment.id" class="upcoming-item"><div class="appointment-date"><b>{{ appointmentTime(appointment.scheduled_at) }}</b><span>{{ shortDate(appointment.scheduled_at) }}</span></div><div class="upcoming-person"><b>{{ appointment.patient?.first_name }} {{ appointment.patient?.last_name }}</b><span>Dr. {{ appointment.doctor?.first_name }} {{ appointment.doctor?.last_name }}</span></div><span class="table-status" :class="`status-${appointment.status}`">{{ appointmentLabel(appointment.status) }}</span></div></div>
+          <div v-else class="upcoming-list"><div v-for="appointment in data.upcoming_appointments" :key="appointment.id" class="upcoming-item"><div class="appointment-date"><b>{{ formatTime(appointment.scheduled_at) }}</b><span>{{ formatShortDate(appointment.scheduled_at) }}</span></div><div class="upcoming-person"><b>{{ appointment.patient?.first_name }} {{ appointment.patient?.last_name }}</b><span>Dr. {{ appointment.doctor?.first_name }} {{ appointment.doctor?.last_name }}</span></div><span class="table-status" :class="`status-${appointment.status}`">{{ formatStatusLabel(appointment.status) }}</span></div></div>
         </v-card>
       </v-col>
     </v-row>
@@ -157,7 +174,7 @@ onMounted(loadDashboard)
             <div v-for="item in paymentDistribution" :key="item.status" class="d-flex flex-column ga-1">
               <div class="d-flex justify-space-between text-body-2">
                 <span class="font-weight-medium">{{ item.label }} ({{ item.count }})</span>
-                <span class="font-weight-bold">{{ phpCurrency.format(item.total_amount) }}</span>
+                <span class="font-weight-bold">{{ phpCurrency(item.total_amount) }}</span>
               </div>
               <v-progress-linear
                 :model-value="(item.count / totalInvoicesCount) * 100"
@@ -174,12 +191,12 @@ onMounted(loadDashboard)
           <div class="panel-heading"><div><h2>Inventory statistics</h2><p>Active stock valuation, shortages, and expiry alerts</p></div><v-btn v-if="auth.hasPermission('reports.view')" to="/reports" variant="text" color="primary" size="small">Inventory Reports</v-btn></div>
           <div v-if="busy" class="table-empty">Loading inventory statistics…</div>
           <v-row v-else dense>
-            <v-col cols="6" sm="4"><v-sheet rounded="lg" border class="pa-3"><div class="text-caption text-medium-emphasis">Active Medicines</div><div class="text-h6 font-weight-bold">{{ inventoryStats?.active_medicines ?? 0 }}</div></v-sheet></v-col>
-            <v-col cols="6" sm="4"><v-sheet rounded="lg" border class="pa-3"><div class="text-caption text-medium-emphasis">Total Stock Units</div><div class="text-h6 font-weight-bold">{{ inventoryStats?.total_stock_units ?? 0 }}</div></v-sheet></v-col>
-            <v-col cols="12" sm="4"><v-sheet rounded="lg" border class="pa-3"><div class="text-caption text-medium-emphasis">Inventory Value</div><div class="text-h6 font-weight-bold">{{ phpCurrency.format(inventoryStats?.total_inventory_value ?? 0) }}</div></v-sheet></v-col>
-            <v-col cols="4"><v-sheet rounded="lg" border class="pa-3"><div class="text-caption text-medium-emphasis">Low Stock</div><div class="text-subtitle-1 font-weight-bold text-warning">{{ inventoryStats?.low_stock_count ?? 0 }}</div></v-sheet></v-col>
-            <v-col cols="4"><v-sheet rounded="lg" border class="pa-3"><div class="text-caption text-medium-emphasis">Out of Stock</div><div class="text-subtitle-1 font-weight-bold text-error">{{ inventoryStats?.out_of_stock_count ?? 0 }}</div></v-sheet></v-col>
-            <v-col cols="4"><v-sheet rounded="lg" border class="pa-3"><div class="text-caption text-medium-emphasis">Expired Batches</div><div class="text-subtitle-1 font-weight-bold text-error">{{ inventoryStats?.expired_batches_count ?? 0 }}</div></v-sheet></v-col>
+            <v-col cols="6" sm="4"><v-sheet rounded="lg" border class="pa-3 h-100 d-flex flex-column justify-space-between"><div class="text-caption text-medium-emphasis text-truncate">Active Medicines</div><div class="text-h6 font-weight-bold">{{ inventoryStats?.active_medicines ?? 0 }}</div></v-sheet></v-col>
+            <v-col cols="6" sm="4"><v-sheet rounded="lg" border class="pa-3 h-100 d-flex flex-column justify-space-between"><div class="text-caption text-medium-emphasis text-truncate">Total Stock Units</div><div class="text-h6 font-weight-bold">{{ inventoryStats?.total_stock_units ?? 0 }}</div></v-sheet></v-col>
+            <v-col cols="12" sm="4"><v-sheet rounded="lg" border class="pa-3 h-100 d-flex flex-column justify-space-between"><div class="text-caption text-medium-emphasis text-truncate">Inventory Value</div><div class="text-h6 font-weight-bold text-truncate">{{ phpCurrency(inventoryStats?.total_inventory_value ?? 0) }}</div></v-sheet></v-col>
+            <v-col cols="4"><v-sheet rounded="lg" border class="pa-3 h-100 d-flex flex-column justify-space-between"><div class="text-caption text-medium-emphasis text-truncate">Low Stock</div><div class="text-subtitle-1 font-weight-bold text-warning">{{ inventoryStats?.low_stock_count ?? 0 }}</div></v-sheet></v-col>
+            <v-col cols="4"><v-sheet rounded="lg" border class="pa-3 h-100 d-flex flex-column justify-space-between"><div class="text-caption text-medium-emphasis text-truncate">Out of Stock</div><div class="text-subtitle-1 font-weight-bold text-error">{{ inventoryStats?.out_of_stock_count ?? 0 }}</div></v-sheet></v-col>
+            <v-col cols="4"><v-sheet rounded="lg" border class="pa-3 h-100 d-flex flex-column justify-space-between"><div class="text-caption text-medium-emphasis text-truncate">Expired Batches</div><div class="text-subtitle-1 font-weight-bold text-error">{{ inventoryStats?.expired_batches_count ?? 0 }}</div></v-sheet></v-col>
           </v-row>
         </v-card>
       </v-col>

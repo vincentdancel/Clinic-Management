@@ -135,8 +135,26 @@ async function logout() {
   >
     <div class="sidebar-brand">
       <RouterLink to="/" class="brand-lockup" @click="drawerOpen = false">
-        <span class="brand-mark">C</span>
-        <span v-if="!isRail" class="brand-name">CLINIC <b>CARE</b><small>MANAGEMENT SYSTEM</small></span>
+        <span class="brand-mark brand-mark--svg" aria-hidden="true">
+          <svg width="24" height="22" viewBox="0 0 60 54" fill="none">
+            <path
+              d="M29.5 47.5C29.5 47.5 7 34.2 7 18.2C7 10.7 12.8 5 20.1 5C24.5 5 28.4 7.2 30.7 10.7C33 7.2 36.9 5 41.3 5C48.6 5 54.4 10.7 54.4 18.2C54.4 23.4 51.8 28.3 47.7 32.8"
+              stroke="#FFFFFF"
+              stroke-width="4.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M29.5 47.5C29.5 47.5 7 34.2 7 18.2C7 10.7 12.8 5 20.1 5C23.5 5 26.6 6.3 28.9 8.5"
+              stroke="#93C5FD"
+              stroke-width="4.8"
+              stroke-linecap="round"
+            />
+            <rect x="28" y="18" width="6.5" height="20" rx="1.8" fill="#FFFFFF" />
+            <rect x="21.25" y="24.75" width="20" height="6.5" rx="1.8" fill="#FFFFFF" />
+          </svg>
+        </span>
+        <span v-if="!isRail" class="brand-name">CLINIC <b>CARE+</b><small>MANAGEMENT SYSTEM</small></span>
       </RouterLink>
       <v-btn
         v-if="!isMobile"
@@ -163,7 +181,10 @@ async function logout() {
       />
     </v-list>
     <div v-if="!isRail" class="sidebar-footer">
-      <div class="clinic-online"><span></span> Clinic workspace <b>Online</b></div>
+      <div class="clinic-online">
+        <span class="clinic-online-label"><span class="online-dot"></span>Clinic workspace</span>
+        <b>Online</b>
+      </div>
       <div class="sidebar-copyright">Clinic Care · Secure staff portal</div>
     </div>
   </v-navigation-drawer>
@@ -184,7 +205,17 @@ async function logout() {
     <v-spacer />
     <v-menu v-model="quickSearchMenu" location="bottom end" :close-on-content-click="false">
       <template #activator="{ props }">
-        <v-btn v-bind="props" icon="mdi-magnify" variant="text" aria-label="Global search" title="Search patients, invoices, medicines" class="appbar-icon" />
+        <v-btn
+          v-bind="props"
+          variant="text"
+          aria-label="Global search"
+          title="Search patients, invoices, medicines"
+          class="appbar-search-trigger"
+          rounded="pill"
+        >
+          <v-icon icon="mdi-magnify" size="19" />
+          <span class="appbar-search-label d-none d-md-inline">Search records…</span>
+        </v-btn>
       </template>
       <v-card min-width="340" max-width="400" rounded="lg" class="pa-3 notification-menu">
         <v-text-field
@@ -263,24 +294,6 @@ async function logout() {
       class="appbar-icon"
       @click="toggleTheme"
     />
-    <v-menu location="bottom end" :close-on-content-click="false">
-      <template #activator="{ props }">
-        <v-btn v-bind="props" icon variant="text" aria-label="Notifications" class="appbar-icon notification-trigger">
-          <v-badge dot color="error" offset-x="4" offset-y="4"><v-icon icon="mdi-bell-outline" /></v-badge>
-        </v-btn>
-      </template>
-      <v-card min-width="280" rounded="lg" class="notification-menu">
-        <div class="d-flex justify-space-between align-center">
-          <b>Notifications</b>
-          <span class="notification-count">Today</span>
-        </div>
-        <v-divider class="my-3" />
-        <div class="notification-empty">
-          <v-icon icon="mdi-bell-check-outline" size="26" color="primary" />
-          <span>You're all caught up.</span>
-        </div>
-      </v-card>
-    </v-menu>
     <v-divider vertical class="appbar-divider mx-2 mx-sm-3" />
     <v-menu location="bottom end">
       <template #activator="{ props }">
@@ -295,12 +308,6 @@ async function logout() {
       </template>
       <v-list density="compact" min-width="200" class="profile-menu">
         <v-list-item to="/profile" prepend-icon="mdi-account-outline" title="My profile" />
-        <v-list-item
-          v-if="auth.user?.role?.slug === 'administrator' && auth.hasPermission('users.manage')"
-          to="/admin"
-          prepend-icon="mdi-account-cog-outline"
-          title="User management"
-        />
         <v-divider class="my-1" />
         <v-list-item prepend-icon="mdi-logout" title="Sign out" @click="logout" />
       </v-list>

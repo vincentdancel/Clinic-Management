@@ -33,7 +33,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function login(email: string, password: string, remember: boolean): Promise<void> {
-    await prepareCsrfCookie(true)
+    await prepareCsrfCookie()
     const { data } = await api.post<{ user: AuthUser }>('/auth/login', { email, password, remember })
     user.value = data.user
     initialized.value = true

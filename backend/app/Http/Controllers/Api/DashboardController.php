@@ -23,12 +23,16 @@ class DashboardController extends Controller
         $now = CarbonImmutable::now();
         $monthStart = $today->startOfMonth()->subMonths(5);
 
+        $monthExpr = DB::connection()->getDriverName() === 'sqlite'
+            ? "strftime('%Y-%m', paid_at)"
+            : "DATE_FORMAT(paid_at, '%Y-%m')";
+
         $revenueByMonth = Payment::query()
             ->where('status', 'completed')
             ->whereBetween('paid_at', [$monthStart, $today->endOfDay()])
-            ->get(['paid_at', 'amount'])
-            ->groupBy(fn (Payment $payment): string => $payment->paid_at->format('Y-m'))
-            ->map(fn ($group): float => round((float) $group->sum('amount'), 2));
+            ->selectRaw("{$monthExpr} as month_key, ROUND(SUM(amount), 2) as total")
+            ->groupBy('month_key')
+            ->pluck('total', 'month_key');
 
         $monthlyRevenue = collect(range(0, 5))->map(function (int $offset) use ($monthStart, $revenueByMonth): array {
             $month = $monthStart->addMonths($offset);
@@ -114,13 +118,20 @@ class DashboardController extends Controller
             'total_amount' => round((float) ($invoiceDistributionRaw->get($status)?->total_amount ?? 0), 2),
         ])->values();
 
+        $appointmentSummary = Appointment::query()
+            ->selectRaw(
+                'COUNT(*) as total_appointments, SUM(CASE WHEN scheduled_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as today_appointments',
+                [$today->startOfDay()->toDateTimeString(), $today->endOfDay()->toDateTimeString()],
+            )
+            ->first();
+
         return response()->json([
             'stats' => [
                 'total_patients' => Patient::query()->count(),
                 'total_doctors' => Employee::query()->whereHas('doctorSpecializations')->count(),
                 'total_employees' => Employee::query()->count(),
-                'total_appointments' => Appointment::query()->count(),
-                'today_appointments' => Appointment::query()->whereBetween('scheduled_at', [$today->startOfDay(), $today->endOfDay()])->count(),
+                'total_appointments' => (int) ($appointmentSummary?->total_appointments ?? 0),
+                'today_appointments' => (int) ($appointmentSummary?->today_appointments ?? 0),
                 'completed_consultations' => Consultation::query()->where('status', 'completed')->count(),
                 'today_revenue' => (float) Payment::query()->where('status', 'completed')->whereDate('paid_at', $today)->sum('amount'),
                 'pending_payments' => (float) $pendingBalance,
